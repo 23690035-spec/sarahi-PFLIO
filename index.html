@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Sarahí — Estudio de Diseño & Dirección de Arte</title>
+  
+  <!-- Tipografías Google Fonts de alta gama -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React, ReactDOM & HTM (para JSX limpio sin compilador externo) -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
+
+  <style>
+    :root {
+      --bg: #F9F8F6;
+      --fg: #141413;
+      --ac: #C84B31;
+      --surface: color-mix(in srgb, var(--fg) 4%, var(--bg));
+      --border: color-mix(in srgb, var(--fg) 14%, transparent);
+      --font-body: 'Inter', system-ui, sans-serif;
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      transition: background-color 0.45s cubic-bezier(0.16, 1, 0.3, 1), color 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+    }
+
+    .border-dynamic {
+      border-color: var(--border);
+    }
+
+    .bg-surface {
+      background-color: var(--surface);
+    }
+
+    /* Botones editoriales */
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.25rem;
+      border-radius: 9999px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--fg);
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-pill:hover {
+      border-color: var(--fg);
+      transform: translateY(-1px);
+    }
+
+    .btn-pill.active, .btn-accent {
+      background-color: var(--ac);
+      border-color: var(--ac);
+      color: #ffffff;
+    }
+
+    .btn-accent:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    /* Inputs limpios */
+    .field-input {
+      width: 100%;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      padding: 0.65rem 0.85rem;
+      border-radius: 0.6rem;
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .field-input:focus {
+      border-color: var(--ac);
+    }
+
+    /* Cuadrícula Masonry responsiva */
+    .masonry-grid {
+      columns: 1;
+      column-gap: 2.25rem;
+    }
+    .masonry-item {
+      break-inside: avoid;
+      margin-bottom: 2.5rem;
+    }
+    @media (min-width: 768px) {
+      .masonry-grid { columns: 2; }
+    }
+    @media (min-width: 1120px) {
+      .masonry-grid { columns: 3; }
+    }
+
+    /* Animaciones suaves */
+    @keyframes revealUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-reveal {
+      animation: revealUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Animaciones de pantalla de carga (Preloader Editorial) */
+    @keyframes progressSweep {
+      0% { transform: scaleX(0); }
+      65% { transform: scaleX(0.82); }
+      100% { transform: scaleX(1); }
+    }
+    @keyframes textRise {
+      from { opacity: 0; transform: translateY(100%); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .loader-curtain {
+      transition: transform 0.85s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.6s ease;
+    }
+    .loader-curtain.done {
+      transform: translateY(-100%);
+      pointer-events: none;
+    }
+    .loader-text-reveal {
+      display: inline-block;
+      animation: textRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .loader-bar-fill {
+      transform-origin: left center;
+      animation: progressSweep 1.25s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    }
+
+    /* Ocultar barra de scroll en filtros móviles */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Edición directa In-Place (WYSIWYG) */
+    .editable-zone {
+      position: relative;
+      border-radius: 0.4rem;
+      outline: 1.5px dashed transparent;
+      outline-offset: 6px;
+      transition: outline-color 0.25s ease, background-color 0.25s ease;
+      cursor: text;
+    }
+    .editable-zone:hover, .editable-zone:focus {
+      outline-color: var(--ac);
+      background-color: color-mix(in srgb, var(--ac) 6%, transparent);
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script>
+    const { useState, useEffect, useRef, useMemo } = React;
+    const html = htm.bind(React.createElement);
+
+    const STORAGE_KEY = 'sarahi_studio_portfolio_v2';
+
+    const FONT_SYSTEMS = {
+      editorial: {
+        label: 'Editorial (Cormorant + Inter)',
+        display: "'Cormorant Garamond', Georgia, serif",
+        body: "'Inter', system-ui, sans-serif"
+      },
+      swiss: {
+        label: 'Suizo Minimalista (Inter)',
+        display: "'Inter', system-ui, sans-serif",
+        body: "'Inter', system-ui, sans-serif"
+      },
+      avantgarde: {
+        label: 'Vanguardia (Syne + Inter)',
+        display: "'Syne', sans-serif",
+        body: "'Inter', system-ui, sans-serif"
+      },
+      technical: {
+        label: 'Estudio Técnico (Mono + Inter)',
+        display: "'JetBrains Mono', monospace",
+        body: "'Inter', system-ui, sans-serif"
+      }
+    };
+
+    const THEME_PRESETS = [
+      { name: 'Papel Marfil', bg: '#F9F8F6', fg: '#141413', ac: '#C84B31' },
+      { name: 'Galería Nocturna', bg: '#111111', fg: '#F2EFE9', ac: '#E07A5F' },
+      { name: 'Salvia & Arcilla', bg: '#EEF1EC', fg: '#1D2921', ac: '#B85D3B' },
+      { name: 'Azul Tinta', bg: '#F4F6F9', fg: '#0F1E36', ac: '#2B59C3' },
+      { name: 'Rosa Editorial', bg: '#FAF2F2', fg: '#26181A', ac: '#B83B5E' }
+    ];
+
+    const ICONS = {
+      lock: 'M7 11V7a5 5 0 0110 0v4M5 11h14v10H5z',
+      unlock: 'M7 11V7a5 5 0 019.9-1M5 11h14v10H5z',
+      close: 'M6 6l12 12M18 6L6 18',
+      edit: 'M4 20h4L19 9l-4-4L4 16z',
+      trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+      up: 'M6 15l6-6 6 6',
+      down: 'M6 9l6 6 6-6',
+      plus: 'M12 5v14M5 12h14',
+      palette: 'M12 3a9 9 0 100 18c1.5 0 2-1 1.3-2-.7-1 0-2.5 1.7-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5z',
+      user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',
+      eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z',
+      save: 'M12 4v11m0 0l-4-4m4 4l4-4M5 20h14',
+      copy: 'M9 9h11v11H9zM5 15V4h11',
+      out: 'M9 4H4v16h5M16 8l4 4-4 4M20 12H9',
+      arrowUpRight: 'M7 17L17 7M8 7h9v9',
+      image: 'M4 5h16v14H4zM8.5 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM20 15l-5-5L5 19',
+      check: 'M5 13l4 4L19 7',
+      sparkles: 'M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1m0-12.8l-2.1 2.1m-8.6 8.6l-2.1 2.1',
+      chevronLeft: 'M15 18l-6-6 6-6',
+      chevronRight: 'M9 18l6-6-6-6',
+      zoom: 'M11 19a8 8 0 100-16 8 8 0 000 16zM21 21l-4.35-4.35M11 8v6M8 11h6',
+      share: 'M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13'
+    };
+
+    const Icon = ({ name, size = 16, className = '' }) => html`
+      <svg className=${className} width=${size} height=${size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d=${ICONS[name]} />
+      </svg>
+    `;
+
+    // Arte vectorial de respaldo en caso de imagen vacía o caída
+    const fallbackArt = (seed = 0) => {
+      const palettes = [
+        ['#EFE9E0', '#C84B31', '#1E1D1B'],
+        ['#E3EAE2', '#3B6E52', '#1C241E'],
+        ['#E7E4F2', '#5A47AB', '#1E1B2E'],
+        ['#F3E6D3', '#B5653B', '#241B15']
+      ];
+      const p = palettes[seed % palettes.length];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000"><rect width="800" height="1000" fill="${p[0]}"/><circle cx="480" cy="400" r="240" fill="${p[1]}" opacity="0.85"/><rect x="120" y="540" width="320" height="320" fill="${p[2]}"/></svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    };
+
+    const SafeImage = ({ src, seed = 0, alt = '', className = '', onClick }) => html`
+      <img
+        src=${src || fallbackArt(seed)}
+        alt=${alt}
+        loading="lazy"
+        onClick=${onClick}
+        className=${className}
+        onError=${(e) => { e.target.onerror = null; e.target.src = fallbackArt(seed); }}
+      />
+    `;
+
+    // Compresión inteligente en WebP (ahorra ~35% más memoria en localStorage)
+    const processImageFile = (file) => new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1600;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const webp = canvas.toDataURL('image/webp', 0.82);
+          resolve(webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = () => resolve(reader.result);
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Componente para edición directa en pantalla (WYSIWYG)
+    const InlineText = ({ active, value, onChange, tag = 'span', className = '', multiline = false }) => {
+      const ref = useRef(null);
+      if (!active) return html`<${tag} className=${className}>${value}<//>`;
+
+      return html`
+        <${tag}
+          ref=${ref}
+          contentEditable="true"
+          suppressContentEditableWarning=${true}
+          title="Haz clic para editar directamente"
+          onBlur=${(e) => {
+            const next = multiline ? e.currentTarget.innerText : e.currentTarget.textContent;
+            if (next !== value) onChange(next);
+          }}
+          onKeyDown=${(e) => {
+            if (!multiline && e.key === 'Enter') {
+              e.preventDefault();
+              e.currentTarget.blur();
+            }
+          }}
+          className=${`${className} editable-zone`}
+        >
+          ${value}
+        <//>
+      `;
+    };
+
+    const unsplash = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1400&q=85`;
+
+    const DEFAULT_DATA = {
+      pass: 'sarahi2026',
+      theme: {
+        bg: '#F9F8F6',
+        fg: '#141413',
+        ac: '#C84B31',
+        fontSystem: 'editorial',
+        grid: 2
+      },
+      profile: {
+        name: 'Sarahí',
+        role: 'Directora de Arte & Diseñadora Visual',
+        availability: 'Disponible para proyectos selectos · 2026',
+        location: 'Ciudad de México · Remoto',
+        headline: 'Construyo identidades visuales, experiencias digitales y piezas editoriales con intención, claridad y carácter.',
+        about: 'Soy diseñadora gráfica y digital enfocada en transformar ideas complejas en sistemas visuales memorables. A lo largo de más de seis años de práctica independiente he colaborado con estudios de arquitectura, marcas gastronómicas y proyectos culturales.\n\nMi proceso combina investigación conceptual, rigor tipográfico y sensibilidad artesanal para crear piezas que perduran más allá de las tendencias pasajeras.',
+        skills: 'Dirección de Arte, Identidad de Marca, Diseño Editorial, UI/UX Design, Sistemas Visuales, Ilustración',
+        email: 'hola@sarahi.studio',
+        photo: unsplash('1534528741775-53994a69daeb'),
+        links: {
+          instagram: 'https://instagram.com/',
+          behance: 'https://www.behance.net/',
+          linkedin: 'https://www.linkedin.com/',
+          whatsapp: 'https://wa.me/520000000000'
+        }
+      },
+      projects: [
+        {
+          id: 'p1',
+          title: 'Marea — Café de Especialidad',
+          category: 'Branding',
+          year: '2026',
+          client: 'Grupo Marea',
+          tools: 'Illustrator, Photoshop, InDesign',
+          summary: 'Identidad verbal y visual, sistema de empaques y dirección de arte para una tostadora artesanal frente al Pacífico.',
+          desc: 'Marea buscaba alejarse de los clichés náuticos para construir una marca cálida, táctil y contemporánea.\n\nDesarrollamos un sistema tipográfico expresivo acompañado de ilustraciones botánicas grabadas a mano, papeles texturizados sin blanquear y una paleta inspirada en la arena húmeda y la terracota.',
+          cover: unsplash('1561070791-2526d30994b5'),
+          images: [unsplash('1558655146-9f40138edfeb'), unsplash('1544716278-ca5e3f4abd8c')]
+        },
+        {
+          id: 'p2',
+          title: 'AURA — Banca Consciente',
+          category: 'UI/UX',
+          year: '2025',
+          client: 'Aura Financial',
+          tools: 'Figma, Principle, Design Systems',
+          summary: 'Diseño de producto digital y sistema de diseño enfocado en claridad financiera y bienestar emocional.',
+          desc: 'Rediseñamos desde cero la experiencia móvil de Aura para eliminar la fricción y la ansiedad al gestionar finanzas personales.\n\nTras 15 sesiones de investigación con usuarios, creamos una interfaz serena con jerarquía editorial, micro-interacciones fluidas y un sistema modular de más de 120 componentes.',
+          cover: unsplash('1512941937669-90a1b58e7e9c'),
+          images: [unsplash('1551288049-bebda4e38f71')]
+        },
+        {
+          id: 'p3',
+          title: 'Cuaderno de Botánica Urbana',
+          category: 'Ilustración',
+          year: '2025',
+          client: 'Ediciones del Sur',
+          tools: 'Procreate, Risografía, Photoshop',
+          summary: 'Serie ilustrada e impresa en risografía a cuatro tintas sobre la flora silenciosa de la ciudad.',
+          desc: 'Proyecto editorial e ilustrado que documenta especies nativas que crecen entre el concreto urbano.\n\nCada lámina fue bocetada del natural y separada por canales de color para su impresión artesanal en risografía sobre papel algodón de 240g.',
+          cover: unsplash('1513364776144-60967b0f800f'),
+          images: []
+        },
+        {
+          id: 'p4',
+          title: 'Monografía: Arquitectura Silenciosa',
+          category: 'Editorial',
+          year: '2024',
+          client: 'Taller Norte Arquitectos',
+          tools: 'InDesign, Photoshop',
+          summary: 'Libro de 240 páginas con encuadernación suiza abierta que documenta diez años de obra construida.',
+          desc: 'Dirección de arte, curaduría fotográfica y diseño editorial de una publicación retrospectiva.\n\nLa retícula suiza de 12 columnas permite alternar planos técnicos de alta precisión con ensayos críticos y fotografía arquitectónica a doble página.',
+          cover: unsplash('1544716278-ca5e3f4abd8c'),
+          images: []
+        }
+      ]
+    };
+
+    // Modal base reutilizable
+    const Modal = ({ onClose, children, maxWidth = 'max-w-lg' }) => html`
+      <div
+        className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:p-8 animate-reveal"
+        style=${{ backgroundColor: 'rgba(10, 10, 10, 0.55)', backdropFilter: 'blur(6px)' }}
+        onClick=${onClose}
+      >
+        <div
+          className=${`relative w-full ${maxWidth} rounded-2xl p-6 sm:p-10 shadow-2xl border border-dynamic my-auto`}
+          style=${{ backgroundColor: 'var(--bg)', color: 'var(--fg)' }}
+          onClick=${(e) => e.stopPropagation()}
+        >
+          <button
+            onClick=${onClose}
+            aria-label="Cerrar"
+            className="btn-pill !p-2.5 absolute top-5 right-5 z-10"
+          >
+            <${Icon} name="close" size=${16} />
+          </button>
+          ${children}
+        </div>
+      </div>
+    `;
+
+    // Editor completo de Proyecto con Drag & Drop
+    function ProjectEditorModal({ project, categories, onSave, onClose }) {
+      const [form, setForm] = useState(project);
+      const [galleryUrl, setGalleryUrl] = useState('');
+      const [dragging, setDragging] = useState(false);
+
+      const updateField = (key, val) => setForm((prev) => ({ ...prev, [key]: val }));
+
+      const handleCoverUpload = async (file) => {
+        if (!file || !file.type.startsWith('image/')) return;
+        const dataUrl = await processImageFile(file);
+        updateField('cover', dataUrl);
+      };
+
+      const handleGalleryUpload = async (files) => {
+        const list = [];
+        for (const f of files) {
+          if (f.type.startsWith('image/')) {
+            list.push(await processImageFile(f));
+          }
+        }
+        if (list.length) {
+          setForm((prev) => ({ ...prev, images: [...prev.images, ...list] }));
+        }
+      };
+
+      return html`
+        <${Modal} onClose=${onClose} maxWidth="max-w-2xl">
+          <div className="mb-6">
+            <span className="text-xs uppercase tracking-widest opacity-50">Gestor de Portafolio</span>
+            <h3 className="font-display text-3xl mt-1">${project.id ? 'Editar Proyecto' : 'Nuevo Proyecto'}</h3>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs opacity-65 mb-1">Título del proyecto *</label>
+              <input
+                className="field-input"
+                placeholder="Ej. Marea — Identidad Visual"
+                value=${form.title}
+                onChange=${(e) => updateField('title', e.target.value)}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs opacity-65 mb-1">Categoría</label>
+                <input
+                  className="field-input"
+                  list="cat-suggestions"
+                  value=${form.category}
+                  onChange=${(e) => updateField('category', e.target.value)}
+                />
+                <datalist id="cat-suggestions">
+                  ${categories.map((c) => html`<option key=${c} value=${c} />`)}
+                </datalist>
+              </div>
+              <div>
+                <label className="block text-xs opacity-65 mb-1">Año</label>
+                <input
+                  className="field-input"
+                  value=${form.year}
+                  onChange=${(e) => updateField('year', e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs opacity-65 mb-1">Cliente / Marca</label>
+                <input
+                  className="field-input"
+                  placeholder="Ej. Estudio Norte"
+                  value=${form.client}
+                  onChange=${(e) => updateField('client', e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="block text-xs opacity-65 mb-1">Herramientas</label>
+                <input
+                  className="field-input"
+                  placeholder="Ej. Figma, Illustrator"
+                  value=${form.tools}
+                  onChange=${(e) => updateField('tools', e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs opacity-65 mb-1">Resumen corto (aparece en la tarjeta)</label>
+              <input
+                className="field-input"
+                placeholder="Una línea que describa el alcance del proyecto..."
+                value=${form.summary || ''}
+                onChange=${(e) => updateField('summary', e.target.value)}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs opacity-65 mb-1">Caso de estudio / Proceso creativo</label>
+              <textarea
+                className="field-input"
+                rows="4"
+                placeholder="Describe el reto, el enfoque conceptual y los resultados..."
+                value=${form.desc}
+                onChange=${(e) => updateField('desc', e.target.value)}
+              />
+            </div>
+
+            <!-- Imagen de portada con Drag & Drop -->
+            <div>
+              <label className="block text-xs opacity-65 mb-1.5">Imagen de Portada</label>
+              <div
+                onDragOver=${(e) => { e.preventDefault(); setDragging(true); }}
+                onDragLeave=${() => setDragging(false)}
+                onDrop=${(e) => { e.preventDefault(); setDragging(false); handleCoverUpload(e.dataTransfer.files[0]); }}
+                className=${`border-2 border-dashed rounded-xl p-4 text-center transition ${dragging ? 'border-current bg-surface' : 'border-dynamic'}`}
+              >
+                ${form.cover ? html`
+                  <div className="flex flex-col sm:flex-row items-center gap-4">
+                    <${SafeImage} src=${form.cover} className="w-28 h-28 object-cover rounded-lg shrink-0" />
+                    <div className="text-left flex-1 space-y-2 w-full">
+                      <p className="text-xs opacity-70">Arrastra una nueva imagen aquí o selecciona un archivo:</p>
+                      <input type="file" accept="image/*" onChange=${(e) => handleCoverUpload(e.target.files[0])} className="text-xs block w-full" />
+                      <input
+                        className="field-input text-xs"
+                        placeholder="O pega una URL externa (https://...)"
+                        value=${form.cover.startsWith('data:') ? '' : form.cover}
+                        onChange=${(e) => updateField('cover', e.target.value)}
+                      />
+                    </div>
+                  </div>
+                ` : html`
+                  <div className="py-4 space-y-2">
+                    <${Icon} name="image" size=${24} className="mx-auto opacity-50" />
+                    <p className="text-xs opacity-75">Arrastra tu imagen principal aquí o haz clic para subir</p>
+                    <input type="file" accept="image/*" onChange=${(e) => handleCoverUpload(e.target.files[0])} className="text-xs mx-auto block" />
+                    <input
+                      className="field-input text-xs mt-2"
+                      placeholder="O pega URL directa (https://...)"
+                      value=${form.cover}
+                      onChange=${(e) => updateField('cover', e.target.value)}
+                    />
+                  </div>
+                `}
+              </div>
+            </div>
+
+            <!-- Galería adicional -->
+            <div>
+              <label className="block text-xs opacity-65 mb-1.5">Galería de detalles (opcional)</label>
+              ${form.images.length > 0 && html`
+                <div className="flex flex-wrap gap-2.5 mb-3">
+                  ${form.images.map((img, i) => html`
+                    <div key=${i} className="relative group">
+                      <${SafeImage} src=${img} seed=${i + 1} className="w-20 h-20 object-cover rounded-lg border border-dynamic" />
+                      <button
+                        type="button"
+                        onClick=${() => updateField('images', form.images.filter((_, idx) => idx !== i))}
+                        className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-black text-white flex items-center justify-center text-xs shadow"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  `)}
+                </div>
+              `}
+              <div className="flex flex-col sm:flex-row gap-2">
+                <label className="btn-pill shrink-0 cursor-pointer">
+                  <${Icon} name="plus" size=${14} /> Subir fotos
+                  <input type="file" accept="image/*" multiple hidden onChange=${(e) => handleGalleryUpload(e.target.files)} />
+                </label>
+                <div className="flex gap-2 flex-1">
+                  <input
+                    className="field-input text-xs"
+                    placeholder="O pegar URL de imagen adicional..."
+                    value=${galleryUrl}
+                    onChange=${(e) => setGalleryUrl(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="btn-pill shrink-0"
+                    onClick=${() => {
+                      if (galleryUrl.trim()) {
+                        updateField('images', [...form.images, galleryUrl.trim()]);
+                        setGalleryUrl('');
+                      }
+                    }}
+                  >
+                    Añadir
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-4 border-t border-dynamic">
+              <button type="button" className="btn-pill" onClick=${onClose}>Cancelar</button>
+              <button
+                type="button"
+                className="btn-pill btn-accent"
+                onClick=${() => {
+                  if (form.title.trim()) {
+                    onSave({ ...form, id: form.id || 'proj_' + Date.now() });
+                  }
+                }}
+              >
+                Guardar Proyecto
+              </button>
+            </div>
+          </div>
+        <//>
+      `;
+    }
+
+    function App() {
+      const [data, setData] = useState(() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (saved && Array.isArray(saved.projects)) return saved;
+        } catch (e) {}
+        return DEFAULT_DATA;
+      });
+
+      const [isAdmin, setIsAdmin] = useState(false);
+      const [previewPublic, setPreviewPublic] = useState(false);
+      const [drawerTab, setDrawerTab] = useState(null);
+      const [loginOpen, setLoginOpen] = useState(false);
+      const [activeProjectId, setActiveProjectId] = useState(null);
+      const [lightboxIndex, setLightboxIndex] = useState(null);
+      const [editingProject, setEditingProject] = useState(null);
+      const [deleteConfirmId, setDeleteConfirmId] = useState(null);
+      const [selectedCat, setSelectedCat] = useState('Todos');
+      const [toast, setToast] = useState('');
+      const [passwordInput, setPasswordInput] = useState('');
+      const [loginError, setLoginError] = useState(false);
+      const [backupText, setBackupText] = useState('');
+      const [resetConfirm, setResetConfirm] = useState(false);
+      const [storageBytes, setStorageBytes] = useState(0);
+      const [isLoading, setIsLoading] = useState(true);
+      const [loaderGone, setLoaderGone] = useState(false);
+
+      // Control de la animación de carga inicial
+      useEffect(() => {
+        const t1 = setTimeout(() => setIsLoading(false), 1250);
+        const t2 = setTimeout(() => setLoaderGone(true), 2150);
+        return () => { clearTimeout(t1); clearTimeout(t2); };
+      }, []);
+
+      const notify = (msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(''), 3200);
+      };
+
+      const { profile, theme, projects } = data;
+      const editMode = isAdmin && !previewPublic;
+
+      // Persistencia automática en localStorage y cálculo de memoria usada
+      useEffect(() => {
+        try {
+          const serialized = JSON.stringify(data);
+          localStorage.setItem(STORAGE_KEY, serialized);
+          setStorageBytes(new Blob([serialized]).size);
+        } catch (e) {
+          notify('Memoria llena: descarga un respaldo JSON y usa imágenes más ligeras.');
+        }
+      }, [data]);
+
+      // Sincronización con URL Hash (#proyecto/id) para enlaces directos compartibles
+      useEffect(() => {
+        const readHash = () => {
+          const hash = window.location.hash;
+          if (hash.startsWith('#proyecto/')) {
+            const id = hash.replace('#proyecto/', '');
+            if (projects.some((p) => p.id === id)) {
+              setActiveProjectId(id);
+              setLightboxIndex(null);
+            }
+          }
+        };
+        readHash();
+        window.addEventListener('hashchange', readHash);
+        return () => window.removeEventListener('hashchange', readHash);
+      }, [projects]);
+
+      const openProject = (id) => {
+        setActiveProjectId(id);
+        setLightboxIndex(null);
+        try { history.replaceState(null, '', `#proyecto/${id}`); } catch (e) {}
+      };
+
+      const closeProject = () => {
+        setActiveProjectId(null);
+        setLightboxIndex(null);
+        try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+      };
+
+      // Aplicación dinámica de variables CSS
+      useEffect(() => {
+        const root = document.documentElement.style;
+        const fonts = FONT_SYSTEMS[theme.fontSystem] || FONT_SYSTEMS.editorial;
+        root.setProperty('--bg', theme.bg);
+        root.setProperty('--fg', theme.fg);
+        root.setProperty('--ac', theme.ac);
+        root.setProperty('--font-display', fonts.display);
+        root.setProperty('--font-body', fonts.body);
+      }, [theme]);
+
+      const activeProject = projects.find((p) => p.id === activeProjectId);
+      const activeProjectIdx = projects.findIndex((p) => p.id === activeProjectId);
+      const nextProject = activeProjectIdx >= 0 && projects.length > 1
+        ? projects[(activeProjectIdx + 1) % projects.length]
+        : null;
+
+      const activeGallery = useMemo(() => {
+        if (!activeProject) return [];
+        return [activeProject.cover, ...(activeProject.images || [])].filter(Boolean);
+      }, [activeProject]);
+
+      // Atajos de teclado (Escape y flechas en Lightbox)
+      useEffect(() => {
+        const onKey = (e) => {
+          if (lightboxIndex !== null && activeGallery.length > 0) {
+            if (e.key === 'Escape') { setLightboxIndex(null); return; }
+            if (e.key === 'ArrowRight') { setLightboxIndex((i) => (i + 1) % activeGallery.length); return; }
+            if (e.key === 'ArrowLeft') { setLightboxIndex((i) => (i - 1 + activeGallery.length) % activeGallery.length); return; }
+          }
+          if (e.key === 'Escape') {
+            closeProject();
+            setEditingProject(null);
+            setLoginOpen(false);
+            setDeleteConfirmId(null);
+          }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, [lightboxIndex, activeGallery]);
+
+      const updateData = (key, val) => setData((prev) => ({ ...prev, [key]: val }));
+      const updateTheme = (key, val) => updateData('theme', { ...theme, [key]: val });
+      const updateProfile = (key, val) => updateData('profile', { ...profile, [key]: val });
+
+      const categories = useMemo(() => {
+        return [...new Set(projects.map((p) => p.category).filter(Boolean))];
+      }, [projects]);
+
+      const handleSaveProject = (proj) => {
+        const exists = projects.some((p) => p.id === proj.id);
+        const updated = exists
+          ? projects.map((p) => (p.id === proj.id ? proj : p))
+          : [proj, ...projects];
+        updateData('projects', updated);
+        setEditingProject(null);
+        notify('Proyecto guardado en el portafolio');
+      };
+
+      const moveProject = (index, direction) => {
+        const nextIdx = index + direction;
+        if (nextIdx < 0 || nextIdx >= projects.length) return;
+        const copy = [...projects];
+        [copy[index], copy[nextIdx]] = [copy[nextIdx], copy[index]];
+        updateData('projects', copy);
+      };
+
+      const handleLogin = () => {
+        if (passwordInput === data.pass) {
+          setIsAdmin(true);
+          setPreviewPublic(false);
+          setLoginOpen(false);
+          setPasswordInput('');
+          setLoginError(false);
+          notify('Bienvenida al modo estudio, Sarahí');
+        } else {
+          setLoginError(true);
+        }
+      };
+
+      const exportBackup = () => {
+        const json = JSON.stringify(data, null, 2);
+        setBackupText(json);
+        try {
+          const blob = new Blob([json], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `portafolio-sarahi-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+        } catch (e) {}
+        notify('Respaldo JSON descargado');
+      };
+
+      const importBackup = (raw) => {
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.projects) || !parsed.profile || !parsed.theme) {
+            throw new Error('Invalid');
+          }
+          setData({ ...DEFAULT_DATA, ...parsed });
+          notify('Portafolio restaurado correctamente');
+        } catch (e) {
+          notify('El archivo de respaldo no es válido');
+        }
+      };
+
+      const copyEmail = async () => {
+        try {
+          await navigator.clipboard.writeText(profile.email);
+          notify('Correo copiado al portapapeles');
+        } catch (e) {
+          notify(profile.email);
+        }
+      };
+
+      const shareProjectLink = async (proj) => {
+        const url = `${window.location.origin}${window.location.pathname}#proyecto/${proj.id}`;
+        try {
+          await navigator.clipboard.writeText(url);
+          notify('Enlace directo al proyecto copiado');
+        } catch (e) {
+          notify('Enlace listo en la barra de direcciones');
+        }
+      };
+
+      const filteredProjects = projects
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => selectedCat === 'Todos' || item.category === selectedCat);
+
+      const gridClass = theme.grid === 'masonry'
+        ? 'masonry-grid'
+        : theme.grid === 3
+          ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12'
+          : 'grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-16';
+
+      const socialLinks = [
+        { label: 'Instagram', url: profile.links.instagram },
+        { label: 'Behance', url: profile.links.behance },
+        { label: 'LinkedIn', url: profile.links.linkedin },
+        { label: 'WhatsApp', url: profile.links.whatsapp }
+      ].filter((l) => l.url && l.url.trim());
+
+      return html`
+        <div className="min-h-screen flex flex-col">
+
+          <!-- PANTALLA DE CARGA INICIAL (PRELOADER EDITORIAL) -->
+          ${!loaderGone && html`
+            <div
+              className=${`fixed inset-0 z-[100] flex flex-col items-center justify-center px-6 loader-curtain ${!isLoading ? 'done' : ''}`}
+              style=${{ backgroundColor: 'var(--bg)', color: 'var(--fg)' }}
+              aria-hidden="true"
+            >
+              <div className="text-center max-w-sm w-full">
+                <div className="overflow-hidden mb-2">
+                  <span className="loader-text-reveal text-[11px] uppercase tracking-[0.28em] opacity-55">
+                    Portafolio & Estudio
+                  </span>
+                </div>
+                <div className="overflow-hidden mb-7">
+                  <h2 className="loader-text-reveal font-display text-5xl sm:text-6xl tracking-tight font-normal" style=${{ animationDelay: '0.1s' }}>
+                    ${profile.name}<span style=${{ color: 'var(--ac)' }}>.</span>
+                  </h2>
+                </div>
+                <div className="w-36 h-[2px] mx-auto rounded-full overflow-hidden bg-black/10">
+                  <div
+                    className="w-full h-full loader-bar-fill"
+                    style=${{ backgroundColor: 'var(--ac)' }}
+                  ></div>
+                </div>
+              </div>
+            </div>
+          `}
+          
+          <!-- BARRA FLOTANTE DE ADMINISTRACIÓN -->
+          ${editMode && html`
+            <div
+              className="sticky top-0 z-40 border-b border-dynamic px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm"
+              style=${{ backgroundColor: 'var(--fg)', color: 'var(--bg)' }}
+            >
+              <div className="flex items-center gap-2.5 text-xs font-medium">
+                <span className="w-2 h-2 rounded-full animate-pulse" style=${{ backgroundColor: 'var(--ac)' }}></span>
+                <span>Estudio de Edición · Haz clic en cualquier texto para editarlo</span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  onClick=${() => setEditingProject({
+                    id: '',
+                    title: '',
+                    category: categories[0] || 'Branding',
+                    year: String(new Date().getFullYear()),
+                    client: '',
+                    tools: '',
+                    summary: '',
+                    desc: '',
+                    cover: '',
+                    images: []
+                  })}
+                  className="btn-pill btn-accent !py-1.5 !px-3.5 text-xs"
+                >
+                  <${Icon} name="plus" size=${14} /> Nuevo Proyecto
+                </button>
+                <button
+                  onClick=${() => setDrawerTab(drawerTab === 'theme' ? null : 'theme')}
+                  className="btn-pill !py-1.5 !px-3.5 text-xs"
+                  style=${{ borderColor: 'currentColor' }}
+                >
+                  <${Icon} name="palette" size=${14} /> Diseño
+                </button>
+                <button
+                  onClick=${() => setDrawerTab(drawerTab === 'profile' ? null : 'profile')}
+                  className="btn-pill !py-1.5 !px-3.5 text-xs"
+                  style=${{ borderColor: 'currentColor' }}
+                >
+                  <${Icon} name="user" size=${14} /> Perfil
+                </button>
+                <button
+                  onClick=${() => setDrawerTab(drawerTab === 'backup' ? null : 'backup')}
+                  className="btn-pill !py-1.5 !px-3.5 text-xs"
+                  style=${{ borderColor: 'currentColor' }}
+                >
+                  <${Icon} name="save" size=${14} /> Respaldo
+                </button>
+                <button
+                  onClick=${() => { setPreviewPublic(true); setDrawerTab(null); }}
+                  className="btn-pill !py-1.5 !px-3.5 text-xs"
+                  style=${{ borderColor: 'currentColor' }}
+                >
+                  <${Icon} name="eye" size=${14} /> Vista Pública
+                </button>
+                <button
+                  onClick=${() => { setIsAdmin(false); setDrawerTab(null); }}
+                  className="btn-pill !py-1.5 !px-3 text-xs opacity-80 hover:opacity-100"
+                  style=${{ borderColor: 'currentColor' }}
+                  title="Cerrar sesión"
+                >
+                  <${Icon} name="out" size=${14} />
+                </button>
+              </div>
+            </div>
+          `}
+
+          <!-- BOTÓN FLOTANTE CUANDO ESTÁ EN PREVISUALIZACIÓN -->
+          ${isAdmin && previewPublic && html`
+            <button
+              onClick=${() => setPreviewPublic(false)}
+              className="btn-pill btn-accent fixed bottom-6 right-6 z-40 shadow-xl"
+            >
+              <${Icon} name="edit" size=${15} /> Volver a editar
+            </button>
+          `}
+
+          <!-- NAVEGACIÓN PRINCIPAL -->
+          <header className="w-full max-w-7xl mx-auto px-6 sm:px-10 pt-8 pb-20 sm:pb-28">
+            <nav className="flex items-center justify-between pb-16 sm:pb-24">
+              <a href="#" className="font-display text-2xl sm:text-3xl tracking-tight font-semibold">
+                ${profile.name}<span style=${{ color: 'var(--ac)' }}>.</span>
+              </a>
+              <div className="flex items-center gap-6 sm:gap-8 text-sm">
+                <a href="#proyectos" className="opacity-75 hover:opacity-100 transition">Trabajo</a>
+                <a href="#sobre-mi" className="opacity-75 hover:opacity-100 transition">Sobre mí</a>
+                <a href="#contacto" className="opacity-75 hover:opacity-100 transition">Contacto</a>
+              </div>
+            </nav>
+
+            <!-- HERO EDITORIAL CON EDICIÓN DIRECTA -->
+            <div
+              className="max-w-5xl transition-all duration-1000 ease-out"
+              style=${{
+                opacity: isLoading ? 0 : 1,
+                transform: isLoading ? 'translateY(24px)' : 'translateY(0)'
+              }}
+            >
+              <div className="flex flex-wrap items-center gap-3 mb-6">
+                <${InlineText}
+                  active=${editMode}
+                  value=${profile.role}
+                  onChange=${(v) => updateProfile('role', v)}
+                  tag="span"
+                  className="text-xs uppercase tracking-[0.2em] font-medium"
+                />
+                ${profile.availability && html`
+                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs border border-dynamic bg-surface">
+                    <span className="w-1.5 h-1.5 rounded-full" style=${{ backgroundColor: 'var(--ac)' }}></span>
+                    <${InlineText}
+                      active=${editMode}
+                      value=${profile.availability}
+                      onChange=${(v) => updateProfile('availability', v)}
+                    />
+                  </span>
+                `}
+              </div>
+
+              <${InlineText}
+                active=${editMode}
+                value=${profile.headline}
+                onChange=${(v) => updateProfile('headline', v)}
+                tag="h1"
+                multiline=${true}
+                className="font-display text-[clamp(2.25rem,5.2vw,4.5rem)] leading-[1.06] tracking-tight font-normal mb-10 block"
+              />
+
+              <div className="flex flex-wrap items-center gap-3">
+                <a href="#proyectos" className="btn-pill btn-accent">
+                  Explorar proyectos
+                </a>
+                ${socialLinks.map((link) => html`
+                  <a
+                    key=${link.label}
+                    href=${link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-pill"
+                  >
+                    ${link.label}
+                    <${Icon} name="arrowUpRight" size=${13} className="opacity-60" />
+                  </a>
+                `)}
+              </div>
+            </div>
+          </header>
+
+          <!-- SECCIÓN DE PROYECTOS -->
+          <main className="w-full max-w-7xl mx-auto px-6 sm:px-10 flex-1">
+            <section id="proyectos" className="pt-8 pb-28 border-t border-dynamic">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div>
+                  <span className="text-xs uppercase tracking-[0.18em] opacity-50 block mb-2">Archivo Curado</span>
+                  <h2 className="font-display text-3xl sm:text-5xl tracking-tight">Proyectos Seleccionados</h2>
+                </div>
+
+                <!-- Filtros por categoría -->
+                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                  ${['Todos', ...categories].map((cat) => html`
+                    <button
+                      key=${cat}
+                      onClick=${() => setSelectedCat(cat)}
+                      className=${`btn-pill whitespace-nowrap ${selectedCat === cat ? 'active' : ''}`}
+                    >
+                      ${cat}
+                    </button>
+                  `)}
+                </div>
+              </div>
+
+              ${filteredProjects.length === 0 ? html`
+                <div className="py-20 text-center border border-dashed border-dynamic rounded-2xl">
+                  <p className="opacity-60 mb-4">No hay proyectos en esta categoría todavía.</p>
+                  ${editMode && html`
+                    <button
+                      onClick=${() => setEditingProject({
+                        id: '',
+                        title: '',
+                        category: selectedCat === 'Todos' ? 'Branding' : selectedCat,
+                        year: '2026',
+                        client: '',
+                        tools: '',
+                        summary: '',
+                        desc: '',
+                        cover: '',
+                        images: []
+                      })}
+                      className="btn-pill btn-accent"
+                    >
+                      + Añadir primer proyecto
+                    </button>
+                  `}
+                </div>
+              ` : html`
+                <div className=${gridClass}>
+                  ${filteredProjects.map(({ item, idx }) => html`
+                    <article
+                      key=${item.id}
+                      className=${`group relative ${theme.grid === 'masonry' ? 'masonry-item' : ''} animate-reveal`}
+                      style=${{ animationDelay: `${Math.min(idx * 90, 450)}ms`, opacity: 0 }}
+                    >
+                      <div
+                        onClick=${() => openProject(item.id)}
+                        className="cursor-pointer"
+                      >
+                        <div className="relative overflow-hidden rounded-xl bg-surface mb-4">
+                          <${SafeImage}
+                            src=${item.cover}
+                            seed=${idx}
+                            alt=${item.title}
+                            className=${`w-full transition-transform duration-700 ease-out group-hover:scale-[1.03] ${
+                              theme.grid === 'masonry' ? 'h-auto' : 'aspect-[4/5] object-cover'
+                            }`}
+                          />
+                          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-500"></div>
+                          <span
+                            className="absolute top-4 right-4 px-2.5 py-1 rounded-full text-[11px] font-mono opacity-80 backdrop-blur-md"
+                            style=${{ backgroundColor: 'color-mix(in srgb, var(--bg) 82%, transparent)', color: 'var(--fg)' }}
+                          >
+                            ${String(idx + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')}
+                          </span>
+                          <span
+                            className="absolute bottom-4 right-4 px-3.5 py-1.5 rounded-full text-xs font-medium opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 shadow-lg"
+                            style=${{ backgroundColor: 'var(--bg)', color: 'var(--fg)' }}
+                          >
+                            Ver caso →
+                          </span>
+                        </div>
+
+                        <div className="flex items-baseline justify-between gap-4 pt-1">
+                          <div>
+                            <h3 className="font-display text-2xl sm:text-[1.65rem] leading-snug group-hover:opacity-75 transition">
+                              ${item.title}
+                            </h3>
+                            ${item.summary && html`
+                              <p className="text-sm opacity-65 line-clamp-2 mt-1 max-w-md">${item.summary}</p>
+                            `}
+                          </div>
+                          <div className="text-right shrink-0">
+                            <span className="text-xs uppercase tracking-wider block font-medium" style=${{ color: 'var(--ac)' }}>
+                              ${item.category}
+                            </span>
+                            <span className="text-xs opacity-50">${item.year}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Controles flotantes solo en Modo Administrador -->
+                      ${editMode && html`
+                        <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5 p-1.5 rounded-full shadow-lg border border-dynamic" style=${{ backgroundColor: 'var(--bg)' }}>
+                          <button onClick=${() => moveProject(idx, -1)} title="Mover antes" className="p-1.5 rounded-full hover:bg-surface">
+                            <${Icon} name="up" size=${14} />
+                          </button>
+                          <button onClick=${() => moveProject(idx, 1)} title="Mover después" className="p-1.5 rounded-full hover:bg-surface">
+                            <${Icon} name="down" size=${14} />
+                          </button>
+                          <button onClick=${() => setEditingProject(item)} title="Editar" className="p-1.5 rounded-full hover:bg-surface">
+                            <${Icon} name="edit" size=${14} />
+                          </button>
+                          <button onClick=${() => setDeleteConfirmId(item.id)} title="Eliminar" className="p-1.5 rounded-full hover:bg-surface text-red-600">
+                            <${Icon} name="trash" size=${14} />
+                          </button>
+                        </div>
+                      `}
+                    </article>
+                  `)}
+                </div>
+              `}
+            </section>
+
+            <!-- SECCIÓN SOBRE MÍ / PERFIL -->
+            <section id="sobre-mi" className="py-24 border-t border-dynamic">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+                <div className="lg:col-span-5">
+                  <div className="rounded-2xl overflow-hidden bg-surface border border-dynamic">
+                    <${SafeImage}
+                      src=${profile.photo}
+                      seed=${2}
+                      alt=${profile.name}
+                      className="w-full aspect-[4/5] object-cover"
+                    />
+                  </div>
+                  ${profile.location && html`
+                    <p className="text-xs uppercase tracking-widest opacity-50 mt-4">
+                      Base: ${profile.location}
+                    </p>
+                  `}
+                </div>
+
+                <div className="lg:col-span-7 lg:pt-4">
+                  <span className="text-xs uppercase tracking-[0.18em] block mb-3" style=${{ color: 'var(--ac)' }}>
+                    Perfil & Filosofía
+                  </span>
+                  <h2 className="font-display text-3xl sm:text-5xl leading-tight mb-8">
+                    Detrás del estudio
+                  </h2>
+                  <${InlineText}
+                    active=${editMode}
+                    value=${profile.about}
+                    onChange=${(v) => updateProfile('about', v)}
+                    tag="div"
+                    multiline=${true}
+                    className="text-base sm:text-lg leading-relaxed opacity-85 space-y-5 whitespace-pre-line mb-10 block"
+                  />
+
+                  <div className="pt-8 border-t border-dynamic">
+                    <span className="text-xs uppercase tracking-widest opacity-50 block mb-4">
+                      Disciplinas & Capacidades
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      ${profile.skills.split(',').map((s) => s.trim()).filter(Boolean).map((skill) => html`
+                        <span
+                          key=${skill}
+                          className="px-3.5 py-1.5 rounded-full text-xs border border-dynamic bg-surface"
+                        >
+                          ${skill}
+                        </span>
+                      `)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- SECCIÓN CONTACTO -->
+            <section id="contacto" className="py-24 sm:py-32 border-t border-dynamic text-center">
+              <span className="text-xs uppercase tracking-[0.2em] block mb-4" style=${{ color: 'var(--ac)' }}>
+                ¿Tienes un proyecto en mente?
+              </span>
+              <h2 className="font-display text-4xl sm:text-6xl lg:text-7xl tracking-tight max-w-3xl mx-auto mb-6">
+                Conversemos sobre tu próxima idea.
+              </h2>
+              <p className="text-base sm:text-lg opacity-70 mb-10">
+                ${profile.email}
+              </p>
+
+              <div className="flex flex-wrap justify-center gap-3">
+                <button onClick=${copyEmail} className="btn-pill btn-accent">
+                  <${Icon} name="copy" size=${15} /> Copiar correo electrónico
+                </button>
+                ${socialLinks.map((link) => html`
+                  <a
+                    key=${link.label}
+                    href=${link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-pill"
+                  >
+                    ${link.label}
+                    <${Icon} name="arrowUpRight" size=${14} />
+                  </a>
+                `)}
+              </div>
+            </section>
+          </main>
+
+          <!-- FOOTER MINIMALISTA CON ACCESO ADMIN -->
+          <footer className="w-full max-w-7xl mx-auto px-6 sm:px-10 py-8 border-t border-dynamic flex flex-col sm:flex-row items-center justify-between gap-4 text-xs opacity-60">
+            <div>© ${new Date().getFullYear()} ${profile.name} — Todos los derechos reservados.</div>
+            <button
+              onClick=${() => (isAdmin ? setPreviewPublic(false) : setLoginOpen(true))}
+              className="inline-flex items-center gap-1.5 hover:opacity-100 transition cursor-pointer"
+            >
+              <${Icon} name=${isAdmin ? 'unlock' : 'lock'} size=${13} />
+              <span>${isAdmin ? 'Panel de Sarahí' : 'Acceso Estudio'}</span>
+            </button>
+          </footer>
+
+          <!-- VISTA DETALLADA DE CASO DE ESTUDIO (MODAL) -->
+          ${activeProject && html`
+            <${Modal} onClose=${closeProject} maxWidth="max-w-5xl">
+              <div className="pt-2">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-3 pr-10">
+                  <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-widest" style=${{ color: 'var(--ac)' }}>
+                    <span>${activeProject.category}</span>
+                    <span>•</span>
+                    <span>${activeProject.year}</span>
+                  </div>
+                  <button
+                    onClick=${() => shareProjectLink(activeProject)}
+                    className="btn-pill text-xs py-1.5 px-3"
+                    title="Copiar enlace directo a este proyecto"
+                  >
+                    <${Icon} name="share" size=${13} /> Compartir caso
+                  </button>
+                </div>
+
+                <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl leading-tight mb-8">
+                  ${activeProject.title}
+                </h2>
+
+                <div
+                  onClick=${() => setLightboxIndex(0)}
+                  className="relative group rounded-xl overflow-hidden bg-surface mb-10 border border-dynamic cursor-zoom-in"
+                >
+                  <${SafeImage} src=${activeProject.cover} seed=${0} alt=${activeProject.title} className="w-full max-h-[75vh] object-cover transition duration-500 group-hover:scale-[1.01]" />
+                  <span
+                    className="absolute bottom-4 right-4 px-3 py-1.5 rounded-full text-xs flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition shadow-md"
+                    style=${{ backgroundColor: 'var(--bg)', color: 'var(--fg)' }}
+                  >
+                    <${Icon} name="zoom" size=${13} /> Ampliar imagen
+                  </span>
+                </div>
+
+                <!-- Ficha técnica -->
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 py-6 border-y border-dynamic mb-10 text-sm">
+                  <div>
+                    <span className="text-xs uppercase tracking-wider opacity-50 block mb-1">Cliente</span>
+                    <span className="font-medium">${activeProject.client || 'Independiente'}</span>
+                  </div>
+                  <div>
+                    <span className="text-xs uppercase tracking-wider opacity-50 block mb-1">Disciplina</span>
+                    <span className="font-medium">${activeProject.category}</span>
+                  </div>
+                  <div>
+                    <span className="text-xs uppercase tracking-wider opacity-50 block mb-1">Año</span>
+                    <span className="font-medium">${activeProject.year}</span>
+                  </div>
+                  <div>
+                    <span className="text-xs uppercase tracking-wider opacity-50 block mb-1">Herramientas</span>
+                    <span className="font-medium">${activeProject.tools || '—'}</span>
+                  </div>
+                </div>
+
+                <div className="max-w-3xl mb-12">
+                  <h4 className="text-xs uppercase tracking-widest opacity-50 mb-3">Concepto & Proceso</h4>
+                  <p className="text-base sm:text-lg leading-relaxed opacity-85 whitespace-pre-line">
+                    ${activeProject.desc}
+                  </p>
+                </div>
+
+                ${activeProject.images && activeProject.images.length > 0 && html`
+                  <div className="space-y-6 mb-14">
+                    ${activeProject.images.map((imgUrl, i) => html`
+                      <div
+                        key=${i}
+                        onClick=${() => setLightboxIndex(i + 1)}
+                        className="relative group rounded-xl overflow-hidden bg-surface border border-dynamic cursor-zoom-in"
+                      >
+                        <${SafeImage} src=${imgUrl} seed=${i + 1} className="w-full object-cover transition duration-500 group-hover:scale-[1.01]" />
+                        <span
+                          className="absolute bottom-4 right-4 px-3 py-1.5 rounded-full text-xs flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition shadow-md"
+                          style=${{ backgroundColor: 'var(--bg)', color: 'var(--fg)' }}
+                        >
+                          <${Icon} name="zoom" size=${13} /> Ampliar
+                        </span>
+                      </div>
+                    `)}
+                  </div>
+                `}
+
+                <!-- Continuidad editorial: Siguiente Proyecto -->
+                ${nextProject && html`
+                  <div className="pt-10 mt-10 border-t border-dynamic flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                    <div>
+                      <span className="text-xs uppercase tracking-widest opacity-50 block mb-1">Siguiente Caso de Estudio</span>
+                      <button
+                        onClick=${() => openProject(nextProject.id)}
+                        className="font-display text-2xl sm:text-4xl text-left hover:opacity-70 transition flex items-center gap-3"
+                      >
+                        <span>${nextProject.title}</span>
+                        <span style=${{ color: 'var(--ac)' }}>→</span>
+                      </button>
+                    </div>
+                    <div
+                      onClick=${() => openProject(nextProject.id)}
+                      className="w-28 h-20 rounded-lg overflow-hidden border border-dynamic shrink-0 cursor-pointer"
+                    >
+                      <${SafeImage} src=${nextProject.cover} seed=${1} className="w-full h-full object-cover hover:scale-105 transition" />
+                    </div>
+                  </div>
+                `}
+              </div>
+            <//>
+          `}
+
+          <!-- LIGHTBOX DE ALTA RESOLUCIÓN -->
+          ${lightboxIndex !== null && activeGallery.length > 0 && html`
+            <div
+              className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-10 animate-reveal"
+              style=${{ backgroundColor: 'rgba(8, 8, 8, 0.94)', backdropFilter: 'blur(12px)' }}
+              onClick=${() => setLightboxIndex(null)}
+            >
+              <button
+                onClick=${() => setLightboxIndex(null)}
+                className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/10 text-white hover:bg-white/20 flex items-center justify-center transition"
+                aria-label="Cerrar zoom"
+              >
+                <${Icon} name="close" size=${18} />
+              </button>
+
+              ${activeGallery.length > 1 && html`
+                <button
+                  onClick=${(e) => { e.stopPropagation(); setLightboxIndex((lightboxIndex - 1 + activeGallery.length) % activeGallery.length); }}
+                  className="absolute left-4 sm:left-8 w-11 h-11 rounded-full bg-white/10 text-white hover:bg-white/20 flex items-center justify-center transition"
+                  aria-label="Anterior"
+                >
+                  <${Icon} name="chevronLeft" size=${20} />
+                </button>
+                <button
+                  onClick=${(e) => { e.stopPropagation(); setLightboxIndex((lightboxIndex + 1) % activeGallery.length); }}
+                  className="absolute right-4 sm:right-8 w-11 h-11 rounded-full bg-white/10 text-white hover:bg-white/20 flex items-center justify-center transition"
+                  aria-label="Siguiente"
+                >
+                  <${Icon} name="chevronRight" size=${20} />
+                </button>
+              `}
+
+              <img
+                src=${activeGallery[lightboxIndex]}
+                onClick=${(e) => e.stopPropagation()}
+                className="max-h-[88vh] max-w-[92vw] object-contain rounded-lg shadow-2xl"
+                alt="Vista ampliada"
+              />
+
+              <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-white/10 text-white/80 text-xs font-mono">
+                ${lightboxIndex + 1} / ${activeGallery.length}
+              </div>
+            </div>
+          `}
+
+          <!-- MODAL EDITOR DE PROYECTO -->
+          ${editingProject && html`
+            <${ProjectEditorModal}
+              project=${editingProject}
+              categories=${categories}
+              onSave=${handleSaveProject}
+              onClose=${() => setEditingProject(null)}
+            />
+          `}
+
+          <!-- MODAL CONFIRMACIÓN DE ELIMINAR -->
+          ${deleteConfirmId && html`
+            <${Modal} onClose=${() => setDeleteConfirmId(null)} maxWidth="max-w-md">
+              <h3 className="font-display text-2xl mb-3">¿Eliminar este proyecto?</h3>
+              <p className="text-sm opacity-75 mb-6">
+                Esta acción quitará el proyecto de tu portafolio. Puedes descargar un respaldo JSON antes si deseas conservarlo.
+              </p>
+              <div className="flex justify-end gap-2">
+                <button className="btn-pill" onClick=${() => setDeleteConfirmId(null)}>Cancelar</button>
+                <button
+                  className="btn-pill btn-accent"
+                  onClick=${() => {
+                    updateData('projects', projects.filter((p) => p.id !== deleteConfirmId));
+                    setDeleteConfirmId(null);
+                    notify('Proyecto eliminado');
+                  }}
+                >
+                  Sí, eliminar
+                </button>
+              </div>
+            <//>
+          `}
+
+          <!-- MODAL ACCESO ADMINISTRADOR -->
+          ${loginOpen && html`
+            <${Modal} onClose=${() => setLoginOpen(false)} maxWidth="max-w-sm">
+              <span className="text-xs uppercase tracking-widest opacity-50">Área Privada</span>
+              <h3 className="font-display text-3xl mt-1 mb-2">Hola, ${profile.name}</h3>
+              <p className="text-xs opacity-70 mb-5">Ingresa tu contraseña para personalizar el diseño y gestionar tus proyectos.</p>
+
+              <input
+                type="password"
+                autoFocus
+                className="field-input mb-2"
+                placeholder="Contraseña (por defecto: sarahi2026)"
+                value=${passwordInput}
+                onChange=${(e) => { setPasswordInput(e.target.value); setLoginError(false); }}
+                onKeyDown=${(e) => e.key === 'Enter' && handleLogin()}
+              />
+              ${loginError && html`<p className="text-xs text-red-600 mb-3">Contraseña incorrecta. Intenta de nuevo.</p>`}
+
+              <button onClick=${handleLogin} className="btn-pill btn-accent w-full mt-3">
+                Entrar al Estudio
+              </button>
+            <//>
+          `}
+
+          <!-- PANEL LATERAL DE PERSONALIZACIÓN (DRAWER) -->
+          ${editMode && drawerTab && html`
+            <aside
+              className="fixed right-0 top-0 h-full w-full sm:w-[420px] z-50 overflow-y-auto p-6 sm:p-8 border-l border-dynamic shadow-2xl animate-reveal"
+              style=${{ backgroundColor: 'var(--bg)', color: 'var(--fg)' }}
+            >
+              <div className="flex items-center justify-between pb-5 mb-6 border-b border-dynamic">
+                <div className="flex gap-1.5">
+                  ${[
+                    { id: 'theme', label: 'Diseño' },
+                    { id: 'profile', label: 'Perfil' },
+                    { id: 'backup', label: 'Respaldo' }
+                  ].map((tab) => html`
+                    <button
+                      key=${tab.id}
+                      onClick=${() => setDrawerTab(tab.id)}
+                      className=${`btn-pill text-xs py-1.5 px-3 ${drawerTab === tab.id ? 'active' : ''}`}
+                    >
+                      ${tab.label}
+                    </button>
+                  `)}
+                </div>
+                <button onClick=${() => setDrawerTab(null)} className="p-2 rounded-full hover:bg-surface">
+                  <${Icon} name="close" size=${16} />
+                </button>
+              </div>
+
+              <!-- PESTAÑA 1: DISEÑO Y COLORES -->
+              ${drawerTab === 'theme' && html`
+                <div className="space-y-6">
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider opacity-60 mb-3">Paletas Curadas (1 Clic)</label>
+                    <div className="grid grid-cols-1 gap-2">
+                      ${THEME_PRESETS.map((preset) => html`
+                        <button
+                          key=${preset.name}
+                          onClick=${() => updateData('theme', { ...theme, bg: preset.bg, fg: preset.fg, ac: preset.ac })}
+                          className="flex items-center justify-between p-3 rounded-xl border border-dynamic hover:border-current transition text-left"
+                        >
+                          <span className="text-sm font-medium">${preset.name}</span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="w-5 h-5 rounded-full border border-black/10" style=${{ backgroundColor: preset.bg }}></span>
+                            <span className="w-5 h-5 rounded-full border border-black/10" style=${{ backgroundColor: preset.fg }}></span>
+                            <span className="w-5 h-5 rounded-full border border-black/10" style=${{ backgroundColor: preset.ac }}></span>
+                          </div>
+                        </button>
+                      `)}
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-dynamic">
+                    <label className="block text-xs uppercase tracking-wider opacity-60 mb-3">Colores Personalizados</label>
+                    <div className="grid grid-cols-3 gap-3">
+                      ${[
+                        { key: 'bg', label: 'Fondo' },
+                        { key: 'fg', label: 'Texto' },
+                        { key: 'ac', label: 'Acento' }
+                      ].map((c) => html`
+                        <label key=${c.key} className="block p-2.5 rounded-xl border border-dynamic bg-surface cursor-pointer text-center">
+                          <input
+                            type="color"
+                            value=${theme[c.key]}
+                            onChange=${(e) => updateTheme(c.key, e.target.value)}
+                            className="w-8 h-8 rounded cursor-pointer border-0 bg-transparent mx-auto block mb-1"
+                          />
+                          <span className="text-xs block font-medium">${c.label}</span>
+                        </label>
+                      `)}
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-dynamic">
+                    <label className="block text-xs uppercase tracking-wider opacity-60 mb-3">Sistema Tipográfico</label>
+                    <div className="grid grid-cols-1 gap-2">
+                      ${Object.entries(FONT_SYSTEMS).map(([key, sys]) => html`
+                        <button
+                          key=${key}
+                          onClick=${() => updateTheme('fontSystem', key)}
+                          className=${`p-3 rounded-xl border text-left transition flex items-center justify-between ${
+                            theme.fontSystem === key ? 'border-current bg-surface' : 'border-dynamic'
+                          }`}
+                        >
+                          <span style=${{ fontFamily: sys.display }} className="text-lg">${sys.label}</span>
+                          ${theme.fontSystem === key && html`<${Icon} name="check" size=${15} />`}
+                        </button>
+                      `)}
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-dynamic">
+                    <label className="block text-xs uppercase tracking-wider opacity-60 mb-3">Disposición de Galería</label>
+                    <div className="grid grid-cols-3 gap-2">
+                      ${[
+                        { val: 2, label: '2 Cols' },
+                        { val: 3, label: '3 Cols' },
+                        { val: 'masonry', label: 'Masonry' }
+                      ].map((g) => html`
+                        <button
+                          key=${g.val}
+                          onClick=${() => updateTheme('grid', g.val)}
+                          className=${`btn-pill text-xs ${theme.grid === g.val ? 'active' : ''}`}
+                        >
+                          ${g.label}
+                        </button>
+                      `)}
+                    </div>
+                  </div>
+                </div>
+              `}
+
+              <!-- PESTAÑA 2: PERFIL Y TEXTOS -->
+              ${drawerTab === 'profile' && html`
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-xs opacity-60 mb-1">Nombre o Firma</label>
+                    <input className="field-input" value=${profile.name} onChange=${(e) => updateProfile('name', e.target.value)} />
+                  </div>
+                  <div>
+                    <label className="block text-xs opacity-60 mb-1">Especialidad / Rol</label>
+                    <input className="field-input" value=${profile.role} onChange=${(e) => updateProfile('role', e.target.value)} />
+                  </div>
+                  <div>
+                    <label className="block text-xs opacity-60 mb-1">Estado de disponibilidad</label>
+                    <input className="field-input" value=${profile.availability || ''} onChange=${(e) => updateProfile('availability', e.target.value)} />
+                  </div>
+                  <div>
+                    <label className="block text-xs opacity-60 mb-1">Manifiesto principal (Hero)</label>
+                    <textarea className="field-input" rows="3" value=${profile.headline} onChange=${(e) => updateProfile('headline', e.target.value)} />
+                  </div>
+                  <div>
+                    <label className="block text-xs opacity-60 mb-1">Biografía detallada (Estudio)</label>
+                    <textarea className="field-input" rows="5" value=${profile.about} onChange=${(e) => updateProfile('about', e.target.value)} />
+                  </div>
+                  <div>
+                    <label className="block text-xs opacity-60 mb-1">Habilidades (separadas por coma)</label>
+                    <input className="field-input" value=${profile.skills} onChange=${(e) => updateProfile('skills', e.target.value)} />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs opacity-60 mb-1">Correo electrónico</label>
+                      <input className="field-input" value=${profile.email} onChange=${(e) => updateProfile('email', e.target.value)} />
+                    </div>
+                    <div>
+                      <label className="block text-xs opacity-60 mb-1">Ubicación</label>
+                      <input className="field-input" value=${profile.location || ''} onChange=${(e) => updateProfile('location', e.target.value)} />
+                    </div>
+                  </div>
+
+                  <div className="pt-2">
+                    <label className="block text-xs opacity-60 mb-2">Retrato / Foto de perfil</label>
+                    <div className="flex items-center gap-3">
+                      <${SafeImage} src=${profile.photo} seed=${2} className="w-14 h-14 rounded-full object-cover border border-dynamic" />
+                      <label className="btn-pill text-xs cursor-pointer">
+                        Subir nueva foto
+                        <input
+                          type="file"
+                          accept="image/*"
+                          hidden
+                          onChange=${async (e) => {
+                            if (e.target.files[0]) {
+                              updateProfile('photo', await processImageFile(e.target.files[0]));
+                              notify('Foto de perfil actualizada');
+                            }
+                          }}
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-dynamic space-y-3">
+                    <label className="block text-xs uppercase tracking-wider opacity-60">Enlaces Sociales</label>
+                    ${['instagram', 'behance', 'linkedin', 'whatsapp'].map((net) => html`
+                      <div key=${net}>
+                        <label className="block text-xs opacity-60 mb-1 capitalize">${net}</label>
+                        <input
+                          className="field-input text-xs"
+                          value=${profile.links[net] || ''}
+                          onChange=${(e) => updateProfile('links', { ...profile.links, [net]: e.target.value })}
+                          placeholder="https://..."
+                        />
+                      </div>
+                    `)}
+                  </div>
+                </div>
+              `}
+
+              <!-- PESTAÑA 3: RESPALDO Y SEGURIDAD -->
+              ${drawerTab === 'backup' && html`
+                <div className="space-y-6">
+                  <!-- Monitor de almacenamiento local -->
+                  <div className="p-4 rounded-xl bg-surface border border-dynamic space-y-2">
+                    <div className="flex justify-between text-xs font-medium">
+                      <span>Memoria del navegador utilizada</span>
+                      <span className="font-mono">${(storageBytes / (1024 * 1024)).toFixed(2)} MB / 4.80 MB</span>
+                    </div>
+                    <div className="w-full h-2 rounded-full overflow-hidden bg-black/10">
+                      <div
+                        className="h-full transition-all duration-500 rounded-full"
+                        style=${{
+                          width: `${Math.min(100, (storageBytes / (4.8 * 1024 * 1024)) * 100)}%`,
+                          backgroundColor: storageBytes > 4 * 1024 * 1024 ? '#dc2626' : 'var(--ac)'
+                        }}
+                      ></div>
+                    </div>
+                    <p className="text-[11px] opacity-65 pt-1">
+                      Las imágenes subidas se optimizan automáticamente a formato WebP ligero. Descarga un respaldo JSON periódicamente.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <button onClick=${exportBackup} className="btn-pill btn-accent flex-1">
+                      <${Icon} name="save" size=${14} /> Descargar Respaldo
+                    </button>
+                    <label className="btn-pill flex-1 cursor-pointer">
+                      Cargar Archivo
+                      <input
+                        type="file"
+                        accept="application/json"
+                        hidden
+                        onChange=${(e) => {
+                          const f = e.target.files[0];
+                          if (f) {
+                            const r = new FileReader();
+                            r.onload = () => importBackup(r.result);
+                            r.readAsText(f);
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs opacity-60 mb-1">Código de respaldo (JSON)</label>
+                    <textarea
+                      className="field-input font-mono text-xs"
+                      rows="5"
+                      value=${backupText}
+                      onChange=${(e) => setBackupText(e.target.value)}
+                      placeholder="Pega aquí el contenido de un respaldo para restaurarlo..."
+                    />
+                    <button onClick=${() => importBackup(backupText)} className="btn-pill text-xs mt-2">
+                      Restaurar desde texto
+                    </button>
+                  </div>
+
+                  <div className="pt-4 border-t border-dynamic">
+                    <label className="block text-xs opacity-60 mb-1">Contraseña de acceso</label>
+                    <input
+                      className="field-input"
+                      value=${data.pass}
+                      onChange=${(e) => updateData('pass', e.target.value)}
+                    />
+                  </div>
+
+                  <div className="pt-4 border-t border-dynamic">
+                    <button
+                      onClick=${() => {
+                        if (resetConfirm) {
+                          setData(DEFAULT_DATA);
+                          setResetConfirm(false);
+                          notify('Portafolio restaurado a valores iniciales');
+                        } else {
+                          setResetConfirm(true);
+                        }
+                      }}
+                      className="btn-pill text-xs text-red-600 border-red-300 w-full"
+                    >
+                      ${resetConfirm ? 'Haz clic de nuevo para confirmar el reinicio' : 'Restaurar valores de fábrica'}
+                    </button>
+                  </div>
+                </div>
+              `}
+            </aside>
+          `}
+
+          <!-- NOTIFICACIÓN TOAST -->
+          ${toast && html`
+            <div
+              className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full text-xs font-medium shadow-xl animate-reveal"
+              style=${{ backgroundColor: 'var(--fg)', color: 'var(--bg)' }}
+            >
+              ${toast}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+  </script>
+</body>
+</html>
